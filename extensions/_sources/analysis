@@ -1,0 +1,55 @@
+
+    # Further expanding Aura.xlsx with environment, trials, genomics, AI pipeline config, and quantum results
+
+    with pd.ExcelWriter("/mnt/data/Aura.xlsx",       engine="openpyxl", mode="a", if_sheet_exists="replace") as writer:
+    # Sheet 9: Environment Factors
+    environment = pd.DataFrame({
+        "Subject_ID": [101, 102, 103, 104, 105],
+        "Sleep_Hours": [7, 6, 8, 5, 7],
+        "Diet_Quality": ["High", "Medium", "Low", "Medium", "High"],
+        "Stress_Level": ["Low", "High", "Medium", "High", "Low"],
+        "Pollution_Exposure": ["Urban", "Urban", "Rural", "Urban", "Suburban"]
+    })
+    environment.to_excel(writer, sheet_name="Environment_Factors", index=False)
+
+    # Sheet 10: Clinical Trials
+    clinical_trials = pd.DataFrame({
+        "Trial_ID": ["CT001", "CT002", "CT003"],
+        "Intervention": ["Drug A", "Diet Change", "Exercise Program"],
+        "Participants": [120, 200, 150],
+        "Duration_Months": [12, 24, 18],
+        "Outcome": ["Improved Biomarker1", "Lower Mortality Risk", "Increased Lifespan"]
+    })
+    clinical_trials.to_excel(writer, sheet_name="Clinical_Trials", index=False)
+
+    # Sheet 11: Genomics
+    genomics = pd.DataFrame({
+        "Subject_ID": [101, 102, 103],
+        "Gene": ["TP53", "APOE", "FOXO3"],
+        "Mutation": ["Yes", "No", "Yes"],
+        "Expression_Level": [2.3, 1.8, 2.7]
+    })
+    genomics.to_excel(writer, sheet_name="Genomics", index=False)
+
+    # Sheet 12: AI Pipeline Config
+    ai_pipeline = pd.DataFrame({
+        "Model": ["RandomForest", "NeuralNet", "QuantumHybrid"],
+        "Hyperparameters": [
+            "{n_estimators:100, max_depth:10}",
+            "{layers:[64,32], activation:relu}",
+            "{shots:1024, backend:qasm_simulator}"
+        ],
+        "Status": ["Ready", "Training", "Testing"]
+    })
+    ai_pipeline.to_excel(writer, sheet_name="AI_Pipeline_Config", index=False)
+
+    # Sheet 13: Quantum Results
+    quantum_results = pd.DataFrame({
+        "Run": [1, 2, 3],
+        "Circuit": ["QAOA", "VQE", "Hybrid-QAOA"],
+        "Energy": [-1.25, -1.38, -1.42],
+        "Convergence": ["Yes", "Yes", "Partial"]
+    })
+    quantum_results.to_excel(writer, sheet_name="Quantum_Results", index=False)
+
+    "/mnt/data/Aura.xlsx"
