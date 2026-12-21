@@ -1,6 +1,6 @@
 """AURA.PAPERWEB application entry point."""
 from __future__ import annotations
-from fasthtml.common import A, Div, Footer, H1, H2, Header, Input, Link, Main, P, Script, Section, Titled, fast_app, serve
+from fasthtml.common import A, Button, Div, Footer, H1, H2, Header, Input, Link, Main, P, Script, Section, Titled, fast_app, serve
 from starlette.responses import JSONResponse
 from app.catalog import CATALOG, search_catalog
 
@@ -10,7 +10,7 @@ app, rt = fast_app(static_path="static")
 def home():
     return Titled(
         "AURA.PAPERWEB — The Intelligence Web",
-        Header(Div("AURA.PAPERWEB", cls="brand"), P("Scientific knowledge · workbooks · computational research", cls="tagline"), cls="site-header"),
+        Header(Div(Div("AURA.PAPERWEB", cls="brand"), P("Scientific knowledge · workbooks · computational research", cls="tagline"), cls="header-brand"), Button("Use light theme", id="theme-toggle", type="button", aria_label="Switch to light theme", aria_pressed="false", cls="theme-toggle"), cls="site-header"),
         Main(
             Section(
                 P("AURA ECOSYSTEM / RESEARCH INTERFACE", cls="eyebrow"),
@@ -35,6 +35,24 @@ def home():
         ),
         Footer(P("AURA.PAPERWEB · Aura Ecosystem · Experimental research software"), cls="site-footer"),
         Script("""
+        const themeButton = document.getElementById('theme-toggle');
+        const root = document.documentElement;
+        let savedTheme = 'dark';
+        try { savedTheme = localStorage.getItem('aura-paperweb-theme') || 'dark'; } catch (_) {}
+        const applyTheme = (theme) => {
+          const light = theme === 'light';
+          root.dataset.theme = light ? 'light' : 'dark';
+          themeButton.textContent = light ? 'Use dark theme' : 'Use light theme';
+          themeButton.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+          themeButton.setAttribute('aria-pressed', String(light));
+        };
+        applyTheme(savedTheme);
+        themeButton.addEventListener('click', () => {
+          const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+          applyTheme(next);
+          try { localStorage.setItem('aura-paperweb-theme', next); } catch (_) {}
+        });
+
         const input = document.getElementById('catalog-search');
         const results = document.getElementById('search-results');
         let requestId = 0;
