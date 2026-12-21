@@ -47,3 +47,8 @@ Uploaded workbooks, datasets, notebooks, and extension packages must be treated 
 - tests/ — automated regression tests.
 
 Experimental project. Author: Seriki Walter Yakub.
+
+
+## XLSL structural validator
+
+The experimental read-only validator in `app/xlsl.py` checks the proposed ZIP package envelope and manifest structure without executing workbook content. Its current supported proposal version is `0.1.0`. Run `pytest` to exercise malformed-package and manifest checks. This is not an XLSX adapter and does not evaluate formulas.
