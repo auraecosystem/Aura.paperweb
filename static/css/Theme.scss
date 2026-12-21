@@ -1,0 +1,38 @@
+// Aura.paperweb theme variants and semantic surfaces
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --aura-focus: #67e8f9;
+  --aura-link: #a9ceff;
+  --aura-card-top: rgba(24,38,63,.9);
+  --aura-card-bottom: rgba(12,21,38,.84);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --aura-bg: #f4f7fc;
+  --aura-surface: #ffffff;
+  --aura-surface-raised: #eaf0fa;
+  --aura-text: #152238;
+  --aura-muted: #52627a;
+  --aura-accent: #245db5;
+  --aura-border: rgba(28,55,94,.18);
+  --aura-focus: #075f9c;
+  --aura-link: #174f9d;
+}
+[data-theme="light"] body {
+  color: var(--aura-text);
+  background: radial-gradient(ellipse at 12% 0%, #dce9ff 0, transparent 42%), var(--aura-bg);
+}
+[data-theme="light"] .site-header,
+[data-theme="light"] .feature-card,
+[data-theme="light"] .result-item,
+[data-theme="light"] .search-wrap input {
+  color: var(--aura-text);
+  background: rgba(255,255,255,.88);
+  border-color: var(--aura-border);
+}
+[data-theme="light"] .feature-card p,
+[data-theme="light"] .result-item span,
+[data-theme="light"] .tagline,
+[data-theme="light"] .site-footer,
+[data-theme="light"] .lead { color: var(--aura-muted); }
+:focus-visible { outline-color: var(--aura-focus); }

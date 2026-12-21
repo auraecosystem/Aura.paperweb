@@ -1,0 +1,29 @@
+// Aura.paperweb reusable interface components
+.button, button, [role="button"] {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  min-height: 44px; padding: .7rem 1rem; border: 1px solid var(--aura-border);
+  border-radius: var(--aura-radius-sm); background: var(--aura-surface-raised);
+  color: var(--aura-text); font: inherit; font-weight: 650; cursor: pointer;
+}
+.button:hover, button:hover, [role="button"]:hover { border-color: var(--aura-accent); }
+.search-wrap input {
+  min-height: 54px; border-radius: var(--aura-radius-md); padding-inline: 1.1rem;
+}
+.feature-grid { align-items: stretch; }
+.feature-card, .result-item {
+  min-height: 100%; border-radius: var(--aura-radius-md); padding: clamp(1.15rem, 2vw, 1.5rem);
+}
+.feature-card h2 { font-size: 1.08rem; }
+.feature-card p, .result-item span { line-height: 1.55; }
+.notice { border-radius: var(--aura-radius-md); line-height: 1.65; }
+.panel, .surface {
+  border: 1px solid var(--aura-border); border-radius: var(--aura-radius-lg);
+  background: linear-gradient(145deg, rgba(23,36,59,.82), rgba(12,20,36,.78));
+  box-shadow: var(--aura-shadow-card);
+}
+:where(input, select, textarea) {
+  color: var(--aura-text); accent-color: var(--aura-accent);
+}
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--aura-cyan); outline-offset: 3px;
+}
