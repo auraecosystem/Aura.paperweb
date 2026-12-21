@@ -1,1 +1,229 @@
-*/
+// AURA.PAPERWEB — background system
+// Source of truth for the ambient canvas used by the portal.
+// Compile to static/css/background.css, or keep the equivalent rules in style.css.
+
+$canvas: #080d1a;
+$canvas-raised: #0d1628;
+$ink: #edf4ff;
+$muted: #a8b6cc;
+$accent: #8bbcff;
+$accent-violet: #a78bfa;
+$accent-cyan: #67e8f9;
+$line: rgba(163, 190, 230, 0.12);
+
+:root {
+  color-scheme: dark;
+  --aura-bg: #{$canvas};
+  --aura-bg-raised: #{$canvas-raised};
+  --aura-text: #{$ink};
+  --aura-muted: #{$muted};
+  --aura-accent: #{$accent};
+  --aura-line: #{$line};
+  --aura-glow-blue: rgba(57, 125, 232, 0.2);
+  --aura-glow-violet: rgba(130, 92, 230, 0.15);
+  --aura-glow-cyan: rgba(48, 190, 210, 0.1);
+  --aura-grid: rgba(151, 183, 225, 0.045);
+  --aura-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+}
+
+@mixin ambient-layer($opacity: 1) {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: $opacity;
+}
+
+@keyframes aura-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2.5%, -1.5%, 0) scale(1.06); }
+}
+
+@keyframes aura-grid-breathe {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 0.7; }
+}
+
+html {
+  min-height: 100%;
+  background: $canvas;
+  scroll-behavior: smooth;
+  scrollbar-color: #344765 $canvas;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  color: $ink;
+  background:
+    radial-gradient(ellipse 72rem 44rem at 8% -12%, rgba(34, 76, 139, 0.22), transparent 68%),
+    radial-gradient(ellipse 54rem 38rem at 100% 12%, rgba(82, 58, 145, 0.14), transparent 70%),
+    linear-gradient(155deg, $canvas 0%, #0a1222 52%, #080d1a 100%);
+  background-attachment: fixed;
+}
+
+body::before {
+  @include ambient-layer(1);
+  content: "";
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 32rem 28rem at 14% 18%, var(--aura-glow-blue), transparent 72%),
+    radial-gradient(ellipse 30rem 28rem at 88% 32%, var(--aura-glow-violet), transparent 74%),
+    radial-gradient(ellipse 24rem 22rem at 52% 92%, var(--aura-glow-cyan), transparent 76%);
+  animation: aura-drift 30s ease-in-out infinite;
+  will-change: transform;
+}
+
+body::after {
+  @include ambient-layer(0.62);
+  content: "";
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--aura-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--aura-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, black 0%, rgba(0, 0, 0, 0.55) 48%, transparent 92%);
+  animation: aura-grid-breathe 12s ease-in-out infinite;
+}
+
+::selection {
+  color: #07101f;
+  background: rgba(139, 188, 255, 0.82);
+}
+
+:focus-visible {
+  outline: 2px solid $accent-cyan;
+  outline-offset: 4px;
+}
+
+.site-header,
+.page-content,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.site-header {
+  border-color: $line;
+  background: linear-gradient(180deg, rgba(12, 21, 38, 0.76), rgba(12, 21, 38, 0.24));
+  backdrop-filter: blur(16px);
+}
+
+.page-content {
+  isolation: isolate;
+}
+
+.hero {
+  position: relative;
+}
+
+.hero::before {
+  position: absolute;
+  top: -5rem;
+  left: -4rem;
+  z-index: -1;
+  width: min(34rem, 80vw);
+  height: 24rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(57, 125, 232, 0.1), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+
+.feature-card,
+.result-item {
+  border-color: rgba(163, 190, 230, 0.14);
+  background:
+    linear-gradient(145deg, rgba(24, 38, 63, 0.88), rgba(12, 21, 38, 0.82));
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(12px);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.feature-card:hover,
+.result-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(139, 188, 255, 0.48);
+  box-shadow: var(--aura-shadow);
+}
+
+.search-wrap input {
+  border-color: rgba(163, 190, 230, 0.2);
+  background: rgba(12, 21, 38, 0.76);
+  backdrop-filter: blur(12px);
+}
+
+.notice {
+  background: rgba(52, 42, 19, 0.62);
+  backdrop-filter: blur(10px);
+}
+
+.site-footer {
+  border-color: $line;
+}
+
+@media (max-width: 700px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  body::after {
+    background-size: 44px 44px;
+    opacity: 0.38;
+  }
+
+  body::before {
+    animation-duration: 42s;
+  }
+
+  .hero::before {
+    left: -1rem;
+    width: 90vw;
+  }
+
+  .feature-card,
+  .result-item {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  body::before,
+  body::after {
+    animation: none;
+    will-change: auto;
+  }
+
+  .feature-card,
+  .result-item {
+    transition: none;
+  }
+
+  .feature-card:hover,
+  .result-item:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  body::before,
+  body::after,
+  .hero::before {
+    display: none;
+  }
+
+  .feature-card,
+  .result-item,
+  .search-wrap input {
+    border: 1px solid CanvasText;
+  }
+}
