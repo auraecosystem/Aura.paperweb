@@ -1,9 +1,10 @@
 {
   "name": "aura-paperweb",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Static documentation portal for the Aura ecosystem",
+  "description": "Aura scientific documentation and research interface",
   "scripts": {
-    "serve": "python -m http.server 8000"
+    "serve": "python -m app.main",
+    "test": "python -m pytest"
   }
 }
