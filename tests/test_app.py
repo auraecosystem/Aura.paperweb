@@ -6,6 +6,7 @@ from openpyxl import Workbook
 from starlette.testclient import TestClient
 
 from app.main import app
+from app.xlsx_import import convert_xlsx_to_xlsl
 
 client = TestClient(app)
 
@@ -90,3 +91,31 @@ def test_xlsx_import_rejects_non_xlsx_upload():
 def test_xlsx_import_requires_workbook_field():
     response = client.post("/api/workbooks/import", files={"other": ("x.xlsx", b"bad")})
     assert response.status_code == 400
+
+def test_xlsl_inspection_returns_bounded_sheet_preview():
+    package = convert_xlsx_to_xlsl(_sample_xlsx(), source_name="sample.xlsx")
+    response = client.post(
+        "/api/workbooks/inspect",
+        files={"workbook": ("sample.xlsl", package, "application/vnd.aura.xlsl")},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["valid"] is True
+    assert body["sheet_count"] == 1
+    assert body["sheets"][0]["name"] == "Overview"
+    assert body["sheets"][0]["preview_rows"][1] == ["answer", 42]
+    assert body["preview_limit"]["rows_per_sheet"] == 20
+
+def test_xlsl_inspection_rejects_invalid_package():
+    response = client.post(
+        "/api/workbooks/inspect",
+        files={"workbook": ("broken.xlsl", b"not a zip", "application/octet-stream")},
+    )
+    assert response.status_code == 400
+
+def test_xlsl_inspection_rejects_wrong_extension():
+    response = client.post(
+        "/api/workbooks/inspect",
+        files={"workbook": ("sample.xlsx", b"anything", "application/octet-stream")},
+    )
+    assert response.status_code == 415

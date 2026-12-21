@@ -9,6 +9,10 @@ from starlette.responses import JSONResponse, Response
 
 from app.catalog import CATALOG, search_catalog
 from app.xlsx_import import MAX_XLSX_BYTES, XlsxImportError, convert_xlsx_to_xlsl
+from app.xlsl import MAX_ARCHIVE_BYTES, validate_xlsl
+import json
+import zipfile
+from io import BytesIO
 
 app, rt = fast_app(static_path="static")
 
@@ -35,6 +39,14 @@ def home():
                     A(H2("Developer guides"), P("Conventions for extending and maintaining Aura.paperweb."), href="/developers/adding-extensions.html", cls="feature-card"),
                     cls="feature-grid",
                 ),
+            ),
+            Section(
+                H2("Inspect an XLSL workbook"),
+                P("Upload an XLSL package to validate its structure and preview worksheet data. Preview is read-only; formulas and embedded code are never executed."),
+                Input(id="xlsl-file", type="file", accept=".xlsl,application/vnd.aura.xlsl", aria_label="Choose an XLSL workbook"),
+                Button("Inspect workbook", id="inspect-workbook", type="button"),
+                Div(id="workbook-preview", cls="workbook-preview", aria_live="polite"),
+                cls="workbook-inspector",
             ),
             Section(H2("Implementation status"), P("This portal distinguishes documented concepts from verified runtime features. Workbook execution, quantum simulation, and LMLM inference are not exposed as working services by this release.", cls="notice")),
             cls="page-content",
@@ -85,6 +97,57 @@ def home():
               results.append(link);
             }
           } catch (_) { results.textContent = 'Search is temporarily unavailable.'; }
+        });
+        """),
+        Script("""
+        const inspectButton = document.getElementById('inspect-workbook');
+        const workbookInput = document.getElementById('xlsl-file');
+        const preview = document.getElementById('workbook-preview');
+        inspectButton.addEventListener('click', async () => {
+          const file = workbookInput.files && workbookInput.files[0];
+          preview.replaceChildren();
+          if (!file) { preview.textContent = 'Choose an .xlsl file first.'; return; }
+          inspectButton.disabled = true;
+          inspectButton.textContent = 'Inspecting…';
+          try {
+            const body = new FormData();
+            body.append('workbook', file);
+            const response = await fetch('/api/workbooks/inspect', { method: 'POST', body });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Inspection failed.');
+            const status = document.createElement('p');
+            status.textContent = 'Valid XLSL ' + result.format_version + ' · ' + result.sheet_count + ' sheet(s) · ' + result.workbook_id;
+            preview.append(status);
+            for (const sheet of result.sheets) {
+              const section = document.createElement('section');
+              const heading = document.createElement('h3');
+              heading.textContent = sheet.name + ' (' + sheet.dimensions.rows + ' rows × ' + sheet.dimensions.columns + ' columns)';
+              section.append(heading);
+              const table = document.createElement('table');
+              table.className = 'preview-table';
+              for (const row of sheet.preview_rows) {
+                const tr = document.createElement('tr');
+                for (const value of row) {
+                  const cell = document.createElement('td');
+                  cell.textContent = value === null ? '' : String(value);
+                  tr.append(cell);
+                }
+                table.append(tr);
+              }
+              section.append(table);
+              if (sheet.truncated) {
+                const note = document.createElement('p');
+                note.textContent = 'Preview limited to the first ' + sheet.preview_rows.length + ' rows and 12 columns.';
+                section.append(note);
+              }
+              preview.append(section);
+            }
+          } catch (error) {
+            preview.textContent = error.message || 'Inspection failed.';
+          } finally {
+            inspectButton.disabled = false;
+            inspectButton.textContent = 'Inspect workbook';
+          }
         });
         """),
         Link(rel="stylesheet", href="/css/style.css"),
@@ -146,6 +209,78 @@ async def import_workbook(request: Request):
         media_type="application/vnd.aura.xlsl",
         headers={"Content-Disposition": 'attachment; filename="aura-workbook.xlsl"'},
     )
+
+
+@rt("/api/workbooks/inspect", methods=["POST"])
+async def inspect_workbook(request: Request):
+    """Validate an XLSL package and return bounded, read-only sheet previews."""
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > MAX_ARCHIVE_BYTES + 1_048_576:
+                return JSONResponse({"error": "Upload exceeds the request size limit."}, status_code=413)
+        except ValueError:
+            return JSONResponse({"error": "Invalid Content-Length header."}, status_code=400)
+
+    try:
+        form = await request.form()
+    except Exception:
+        return JSONResponse({"error": "Expected a multipart/form-data upload."}, status_code=400)
+
+    upload = form.get("workbook")
+    if upload is None or not hasattr(upload, "read") or not hasattr(upload, "filename"):
+        return JSONResponse({"error": "Provide an XLSL file in the 'workbook' field."}, status_code=400)
+
+    filename = PurePath(str(upload.filename).replace("\\\\", "/")).name
+    if not filename.lower().endswith(".xlsl"):
+        await upload.close()
+        return JSONResponse({"error": "Only .xlsl packages are supported."}, status_code=415)
+
+    try:
+        data = await upload.read(MAX_ARCHIVE_BYTES + 1)
+        if len(data) > MAX_ARCHIVE_BYTES:
+            return JSONResponse({"error": "XLSL input exceeds the size limit."}, status_code=413)
+        validation = validate_xlsl(data)
+        if not validation["valid"]:
+            return JSONResponse({"error": "XLSL validation failed.", "details": validation["errors"]}, status_code=400)
+
+        previews = []
+        with zipfile.ZipFile(BytesIO(data)) as archive:
+            manifest = json.loads(archive.read("manifest.json").decode("utf-8"))
+            for sheet in manifest["sheets"][:50]:
+                payload = json.loads(archive.read(sheet["path"]).decode("utf-8"))
+                rows = payload.get("rows")
+                if not isinstance(rows, list):
+                    return JSONResponse({"error": f"Sheet payload for {sheet['name']} has no valid rows array."}, status_code=400)
+                preview_rows = [
+                    row[:12] if isinstance(row, list) else []
+                    for row in rows[:20]
+                ]
+                dimensions = payload.get("dimensions", {})
+                previews.append({
+                    "id": sheet["id"],
+                    "name": sheet["name"],
+                    "dimensions": {
+                        "rows": dimensions.get("rows", len(rows)),
+                        "columns": dimensions.get("columns", max((len(row) for row in rows if isinstance(row, list)), default=0)),
+                    },
+                    "preview_rows": preview_rows,
+                    "truncated": len(rows) > 20 or any(isinstance(row, list) and len(row) > 12 for row in rows[:20]),
+                })
+    except (zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        return JSONResponse({"error": "XLSL package contains unreadable workbook data."}, status_code=400)
+    finally:
+        await upload.close()
+
+    return JSONResponse({
+        "valid": True,
+        "format": validation["format"],
+        "format_version": validation["format_version"],
+        "workbook_id": validation["workbook_id"],
+        "sheet_count": validation["sheet_count"],
+        "sheets": previews,
+        "preview_limit": {"rows_per_sheet": 20, "columns_per_row": 12, "sheets": 50},
+    })
 
 if __name__ == "__main__":
     serve()
