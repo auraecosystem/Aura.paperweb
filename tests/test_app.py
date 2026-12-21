@@ -39,7 +39,7 @@ def test_home_page_exposes_accessible_theme_switcher():
     assert "catalog-search" in response.text
 
 def test_stylesheet_is_served_with_theme_and_accessibility_rules():
-    response = client.get("/static/css/style.css")
+    response = client.get("/css/style.css")
     assert response.status_code == 200
     css = response.text
 
