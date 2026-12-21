@@ -1,1 +1,47 @@
+---
+title: AURA.PAPERWEB system architecture
+description: Current implemented request paths and explicit capability boundaries.
+---
 
+flowchart TD
+    Visitor["Visitor / Browser"] --> Portal["FastHTML application<br/>app/main.py"]
+
+    Portal --> Home["GET /<br/>Portal shell + theme switcher"]
+    Portal --> Health["GET /api/health<br/>Runtime capability status"]
+    Portal --> CatalogRoute["GET /api/catalog<br/>Read-only catalogue"]
+    Portal --> SearchRoute["GET /api/search?q=...<br/>Deterministic substring search"]
+    Portal --> ImportRoute["POST /api/workbooks/import<br/>XLSX upload"]
+
+    CatalogRoute --> Catalog["app/catalog.py<br/>Curated documentation metadata"]
+    SearchRoute --> Catalog
+    Catalog --> Docs["Research, extension,<br/>workbook and developer docs"]
+
+    ImportRoute --> UploadGuard["Upload validation<br/>.xlsx only · size and ZIP limits"]
+    UploadGuard --> XLSXReader["app/xlsx_import.py<br/>Read-only openpyxl reader"]
+    XLSXReader --> WorkbookData["Worksheet values +<br/>inert formula strings"]
+    WorkbookData --> XLSL["Aura XLSL v0.1 ZIP package<br/>manifest.json + sheet JSON"]
+    XLSL --> Download["Download response<br/>application/vnd.aura.xlsl"]
+
+    subgraph BrowserAssets["Static browser assets"]
+        CSS["static/css/style.css<br/>Responsive themes + accessibility"]
+        Theme["Theme preference<br/>localStorage"]
+    end
+    Visitor --> CSS
+    Home --> Theme
+
+    subgraph ExplicitBoundaries["Not implemented in this release"]
+        Execution["Workbook formula execution"]
+        Quantum["Quantum simulation"]
+        Inference["LMLM model inference"]
+        Extensions["Arbitrary extension execution"]
+    end
+
+    Health -. "reports unavailable" .-> Execution
+    Health -. "reports unavailable" .-> Quantum
+    Health -. "reports unavailable" .-> Inference
+    Health -. "not an executable registry" .-> Extensions
+
+    classDef implemented fill:#123b32,stroke:#3da889,color:#f4fff9
+    classDef boundary fill:#3c2930,stroke:#b86b7d,color:#fff5f6
+    class Portal,Home,Health,CatalogRoute,SearchRoute,ImportRoute,Catalog,UploadGuard,XLSXReader,WorkbookData,XLSL,Download,CSS,Theme implemented
+    class Execution,Quantum,Inference,Extensions boundary
