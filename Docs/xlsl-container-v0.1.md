@@ -1,6 +1,6 @@
 # Aura XLSL container proposal v0.1
 
-Status: proposed specification; not a claim of an existing interoperable binary format.
+Status: proposed specification. The structural validator in app/xlsl.py implements a conservative subset of this proposal; this is not yet a ratified interoperable binary format.
 
 ## Design goals
 
@@ -12,7 +12,7 @@ Status: proposed specification; not a claim of an existing interoperable binary 
 
 ## Proposed container
 
-An XLSL v0.1 file is a ZIP-based package with a required UTF-8 manifest.json and a workbook/ directory. This proposal must be ratified before production files are emitted.
+An XLSL v0.1 file is a ZIP-based package with a required UTF-8 manifest.json and a workbook/ directory.
 
 ~~~text
 example.xlsl
@@ -27,19 +27,18 @@ example.xlsl
 └── assets/
 ~~~
 
-## Manifest fields
+## Required manifest fields
 
 - format: aura-xlsl
-- format_version: semantic version
-- workbook_id: stable identifier
-- created_at: RFC 3339 timestamp
-- sheets: ordered list of sheet IDs, names, paths, and schema references
-- extensions: declared extension IDs and compatible versions
-- integrity: digest algorithm and package entry digests
+- format_version: 0.1.0
+- workbook_id: non-empty stable identifier
+- sheets: array of unique sheet IDs, names, and package-relative payload paths
 
-## Validation
+## Validation rules
 
-Reject duplicate paths, absolute paths, parent-directory traversal, symbolic links, oversized entries, invalid UTF-8 manifests, unsupported versions, duplicate sheet IDs, and digest mismatches. Apply compressed and uncompressed size limits to mitigate archive bombs.
+The initial validator rejects malformed ZIP input, duplicate entry paths, unsafe paths, symbolic links, oversized archives, oversized manifests, invalid UTF-8 JSON, unsupported format versions, duplicate sheet IDs, and missing sheet payloads. The validator never evaluates formulas or executes scripts.
+
+Further ratification work is required for digest verification, sheet payload schemas, relationships, extension compatibility, and canonical serialization.
 
 ## Compatibility
 
