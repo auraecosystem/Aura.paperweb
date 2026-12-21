@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aura-paperweb"
+version = "0.2.0"
+description = "Aura scientific documentation and research interface"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{name = "Seriki Walter Yakub"}]
+dependencies = ["python-fasthtml>=0.12,<1"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<9", "httpx>=0.27,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.setuptools.packages.find]
+include = ["app*"]

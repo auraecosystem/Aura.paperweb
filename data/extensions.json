@@ -1,1 +1,15 @@
-
+{
+ "schema_version":"1.0",
+ "status":"documentation_registry",
+ "warning":"Entries describe documented namespaces, not verified executable plugins.",
+ "extensions":[
+  {"id":"xlmath","name":".xlmath","status":"documented","path":"/extensions/xlmath.html"},
+  {"id":"xlcode","name":".xlcode","status":"documented","path":"/extensions/xlcode.html"},
+  {"id":"xldata","name":".xldata","status":"documented","path":"/extensions/xldata.html"},
+  {"id":"xlflow","name":".xlflow","status":"documented","path":"/extensions/xlflow.html"},
+  {"id":"xlviz","name":".xlviz","status":"documented","path":"/extensions/xlviz.html"},
+  {"id":"xlweb","name":".xlweb","status":"documented","path":"/extensions/xlweb.html"},
+  {"id":"xlaudio","name":".xlaudio","status":"documented","path":"/extensions/xlaudio.html"},
+  {"id":"xlai","name":".xlai","status":"documented","path":"/extensions/xlai.html"}
+ ]
+}
