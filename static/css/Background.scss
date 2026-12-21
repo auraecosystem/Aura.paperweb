@@ -1,1 +1,133 @@
+// AURA.PAPERWEB ambient background system
+$canvas: #080d1a;
+$ink: #edf4ff;
+$accent: #8bbcff;
+$line: rgba(163, 190, 230, .12);
 
+:root {
+  color-scheme: dark;
+  --aura-bg: #{$canvas};
+  --aura-text: #{$ink};
+  --aura-accent: #{$accent};
+  --aura-line: #{$line};
+  --aura-glow-blue: rgba(57, 125, 232, .2);
+  --aura-glow-violet: rgba(130, 92, 230, .15);
+  --aura-glow-cyan: rgba(48, 190, 210, .1);
+  --aura-grid: rgba(151, 183, 225, .045);
+  --aura-shadow: 0 24px 80px rgba(0, 0, 0, .28);
+}
+
+@keyframes aura-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2.5%, -1.5%, 0) scale(1.06); }
+}
+@keyframes aura-grid-breathe {
+  0%, 100% { opacity: .42; }
+  50% { opacity: .7; }
+}
+
+html { min-height: 100%; background: $canvas; scroll-behavior: smooth; }
+body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  color: $ink;
+  background:
+    radial-gradient(ellipse 72rem 44rem at 8% -12%, rgba(34, 76, 139, .22), transparent 68%),
+    radial-gradient(ellipse 54rem 38rem at 100% 12%, rgba(82, 58, 145, .14), transparent 70%),
+    linear-gradient(155deg, $canvas 0%, #0a1222 52%, $canvas 100%);
+  background-attachment: fixed;
+
+  &::before, &::after {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+  }
+  &::before {
+    background:
+      radial-gradient(ellipse 32rem 28rem at 14% 18%, var(--aura-glow-blue), transparent 72%),
+      radial-gradient(ellipse 30rem 28rem at 88% 32%, var(--aura-glow-violet), transparent 74%),
+      radial-gradient(ellipse 24rem 22rem at 52% 92%, var(--aura-glow-cyan), transparent 76%);
+    animation: aura-drift 30s ease-in-out infinite;
+    will-change: transform;
+  }
+  &::after {
+    opacity: .62;
+    background-image:
+      linear-gradient(var(--aura-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--aura-grid) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to bottom, #000, rgba(0,0,0,.55) 48%, transparent 92%);
+    animation: aura-grid-breathe 12s ease-in-out infinite;
+  }
+}
+
+::selection { color: #07101f; background: rgba(139, 188, 255, .82); }
+:focus-visible { outline: 2px solid #67e8f9; outline-offset: 4px; }
+.site-header, .page-content, .site-footer { position: relative; z-index: 1; }
+.site-header {
+  border-color: $line;
+  background: linear-gradient(180deg, rgba(12,21,38,.76), rgba(12,21,38,.24));
+  backdrop-filter: blur(16px);
+}
+.page-content { isolation: isolate; }
+.hero {
+  position: relative;
+  &::before {
+    position: absolute;
+    top: -5rem;
+    left: -4rem;
+    z-index: -1;
+    width: min(34rem, 80vw);
+    height: 24rem;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(57,125,232,.1), transparent 70%);
+    content: "";
+    pointer-events: none;
+  }
+}
+.feature-card, .result-item {
+  border-color: rgba(163,190,230,.14);
+  background: linear-gradient(145deg, rgba(24,38,63,.88), rgba(12,21,38,.82));
+  box-shadow: 0 10px 32px rgba(0,0,0,.12);
+  backdrop-filter: blur(12px);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139,188,255,.48);
+    box-shadow: var(--aura-shadow);
+  }
+}
+.search-wrap input {
+  border-color: rgba(163,190,230,.2);
+  background: rgba(12,21,38,.76);
+  backdrop-filter: blur(12px);
+}
+.notice { background: rgba(52,42,19,.62); backdrop-filter: blur(10px); }
+.site-footer { border-color: $line; }
+
+@media (max-width: 700px) {
+  body {
+    background-attachment: scroll;
+    &::after { background-size: 44px 44px; opacity: .38; }
+    &::before { animation-duration: 42s; }
+  }
+  .hero::before { left: -1rem; width: 90vw; }
+  .feature-card, .result-item { backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body::before, body::after { animation: none; will-change: auto; }
+  .feature-card, .result-item {
+    transition: none;
+    &:hover { transform: none; }
+  }
+}
+@media (forced-colors: active) {
+  body::before, body::after, .hero::before { display: none; }
+  .feature-card, .result-item, .search-wrap input { border: 1px solid CanvasText; }
+}
