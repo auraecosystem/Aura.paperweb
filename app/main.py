@@ -1,8 +1,14 @@
 """AURA.PAPERWEB application entry point."""
 from __future__ import annotations
+
+from pathlib import PurePath
+
 from fasthtml.common import A, Button, Div, Footer, H1, H2, Header, Input, Link, Main, P, Script, Section, Titled, fast_app, serve
-from starlette.responses import JSONResponse
+from starlette.requests import Request
+from starlette.responses import JSONResponse, Response
+
 from app.catalog import CATALOG, search_catalog
+from app.xlsx_import import MAX_XLSX_BYTES, XlsxImportError, convert_xlsx_to_xlsl
 
 app, rt = fast_app(static_path="static")
 
@@ -86,7 +92,7 @@ def home():
 
 @rt("/api/health")
 def health():
-    return JSONResponse({"status":"ok","service":"aura-paperweb","capabilities":{"documentation_catalogue":True,"catalogue_search":True,"workbook_execution":False,"quantum_simulation":False,"model_inference":False}})
+    return JSONResponse({"status":"ok","service":"aura-paperweb","capabilities":{"documentation_catalogue":True,"catalogue_search":True,"xlsx_import":True,"workbook_execution":False,"quantum_simulation":False,"model_inference":False}})
 
 @rt("/api/catalog")
 def catalog():
@@ -99,6 +105,47 @@ def search(q: str = ""):
         return JSONResponse({"error":"Query must be 200 characters or fewer."}, status_code=400)
     results = search_catalog(query)
     return JSONResponse({"query":query,"count":len(results),"results":results})
+
+@rt("/api/workbooks/import", methods=["POST"])
+async def import_workbook(request: Request):
+    """Accept one XLSX upload and return a downloadable XLSL package."""
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > MAX_XLSX_BYTES + 1_048_576:
+                return JSONResponse({"error": "Upload exceeds the request size limit."}, status_code=413)
+        except ValueError:
+            return JSONResponse({"error": "Invalid Content-Length header."}, status_code=400)
+
+    try:
+        form = await request.form()
+    except Exception:
+        return JSONResponse({"error": "Expected a multipart/form-data upload."}, status_code=400)
+
+    upload = form.get("workbook")
+    if upload is None or not hasattr(upload, "read") or not hasattr(upload, "filename"):
+        return JSONResponse({"error": "Provide an XLSX file in the 'workbook' field."}, status_code=400)
+
+    filename = PurePath(str(upload.filename).replace("\\\\", "/")).name
+    if not filename.lower().endswith(".xlsx"):
+        await upload.close()
+        return JSONResponse({"error": "Only .xlsx workbooks are supported."}, status_code=415)
+
+    try:
+        data = await upload.read(MAX_XLSX_BYTES + 1)
+        if len(data) > MAX_XLSX_BYTES:
+            return JSONResponse({"error": "XLSX input exceeds the compressed size limit."}, status_code=413)
+        package = convert_xlsx_to_xlsl(data, source_name=filename)
+    except XlsxImportError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    finally:
+        await upload.close()
+
+    return Response(
+        content=package,
+        media_type="application/vnd.aura.xlsl",
+        headers={"Content-Disposition": 'attachment; filename="aura-workbook.xlsl"'},
+    )
 
 if __name__ == "__main__":
     serve()
