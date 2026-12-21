@@ -22,3 +22,21 @@ def test_search_endpoint():
 
 def test_search_rejects_oversized_query():
     assert client.get("/api/search", params={"q":"x" * 201}).status_code == 400
+
+def test_home_page_exposes_accessible_theme_switcher():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert 'id="theme-toggle"' in response.text
+    assert 'aria-pressed="false"' in response.text
+    assert "aura-paperweb-theme" in response.text
+    assert "catalog-search" in response.text
+
+
+def test_stylesheet_is_served_with_theme_and_accessibility_rules():
+    response = client.get("/static/css/style.css")
+    assert response.status_code == 200
+    css = response.text
+    assert ".theme-toggle" in css
+    assert '[data-theme="light"]' in css
+    assert "prefers-reduced-motion" in css
+    assert "forced-colors" in css
