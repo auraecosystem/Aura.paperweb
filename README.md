@@ -1,3 +1,5 @@
+[![AURA.PAPERWEB CI](https://github.com/auraecosystem/Aura.paperweb/actions/workflows/ci.yml/badge.svg)](https://github.com/auraecosystem/Aura.paperweb/actions/workflows/ci.yml)
+
 # AURA.PAPERWEB — The Intelligence Web
 
 Aura.paperweb is the research, documentation, and developer interface for the Aura file ecosystem.
