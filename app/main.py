@@ -87,7 +87,7 @@ def home():
           } catch (_) { results.textContent = 'Search is temporarily unavailable.'; }
         });
         """),
-        Link(rel="stylesheet", href="/static/css/style.css"),
+        Link(rel="stylesheet", href="/css/style.css"),
     )
 
 @rt("/api/health")
