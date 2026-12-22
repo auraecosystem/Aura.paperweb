@@ -1,3 +1,5 @@
+[![AURA.PAPERWEB CI](https://github.com/auraecosystem/Aura.paperweb/actions/workflows/ci.yml/badge.svg)](https://github.com/auraecosystem/Aura.paperweb/actions/workflows/ci.yml)
+
 # AURA.PAPERWEB — The Intelligence Web
 
 Aura.paperweb is the research, documentation, and developer interface for the Aura file ecosystem.
@@ -52,3 +54,8 @@ Experimental project. Author: Seriki Walter Yakub.
 ## XLSL structural validator
 
 The experimental read-only validator in `app/xlsl.py` checks the proposed ZIP package envelope and manifest structure without executing workbook content. Its current supported proposal version is `0.1.0`. Run `pytest` to exercise malformed-package and manifest checks. This is not an XLSX adapter and does not evaluate formulas.
+
+
+## XLSL workbook inspection
+
+The portal accepts XLSL v0.1 packages at `POST /api/workbooks/inspect` using the multipart field `workbook`. It validates the package and returns bounded previews (up to 20 rows, 12 columns, and 50 sheets). The browser inspector renders cell values as text. Inspection is read-only: formulas, scripts, and extension code are not executed.
