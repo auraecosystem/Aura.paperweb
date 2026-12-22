@@ -107,7 +107,7 @@ drag-and-drop:
 quantum: 
 circuit: 
 ---
-# simulator with GPU-accelerated backend
+> simulator with GPU-accelerated backend
 
 ## Features
 
@@ -144,32 +144,32 @@ auraxlslproject
     └── main.py  # orchestrator script
 ```
 
-[aurxlslpaper](https://github.com/Web4application/Aura_Full_Project.xlsl/tree/15c2f6180005733d51e16b816c0738a37bb0986a/AuraQuantum/localhost.mobi/rss-feed/my-news/ace6114490bf69dae76498fe4dc2447b1b3ce415)
+>[aurxlslpaper](https://github.com/Web4application/Aura_Full_Project.xlsl/tree/15c2f6180005733d51e16b816c0738a37bb0986a/AuraQuantum/localhost.mobi/rss-feed/my-news/ace6114490bf69dae76498fe4dc2447b1b3ce415)
   
   
-[AuraQuantumpaper](https://github.com/Web4application/Aura_Full_Project.xlsl/tree/15c2f6180005733d51e16b816c0738a37bb0986a/AuraQuantum/localhost.mobi/rss-feed/my-news/ace6114490bf69dae76498fe4dc2447b1b3ce415)
+>[AuraQuantumpaper](https://github.com/Web4application/Aura_Full_Project.xlsl/tree/15c2f6180005733d51e16b816c0738a37bb0986a/AuraQuantum/localhost.mobi/rss-feed/my-news/ace6114490bf69dae76498fe4dc2447b1b3ce415)
 
-# .xlsl: —> Logic Spreadsheet (Core)
+ .xlsl: —> Logic Spreadsheet (Core)
 
-| Purpose |
+|| Purpose ||
     | A structured, Excel-compatible file format designed as the hub for mathematics, physics, reasoning, and simulation data. |
     
 
-# Structure:
+.. Structure:
   •	Reserved sheets: Pure_Mathematics, Further_Mathematics, Applied_Physics, Reasoning_Logic, Simulation_Problems, Teleportation_Simulation.
     
-  :Tabular format with rows:
+  ||Tabular format with rows||
     
 | entities | columns | attributes.
 
-:Use_Cases:
+.. Use_Cases:
 	..	Knowledge base for AI-assisted reasoning.
 	..	STEM modeling and theoretical experimentation.
 	..	Foundation for linking with other Aura 
 
   .. extensions:
 
- :![aura_diagram.png](https://huggingface.co/datasets/Seriki/Aura.Xlsl/raw/main/assets/aura_diadram.html)
+> :![aura_diagram.png](https://huggingface.co/datasets/Seriki/Aura.Xlsl/raw/main/assets/aura_diadram.html)
 
 2. :.xqsl: -> Quantum Spreadsheet Language
 
