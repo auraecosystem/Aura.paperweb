@@ -23,7 +23,7 @@ Run checks:
 python -m compileall -q app tests
 pytest
 ~~~
-
+![datasets](https://chutes.b-cdn.net/QUBUHUB/spaces)
 ## Current release boundary
 
 This branch introduces a FastHTML portal shell, read-only catalogue endpoints, deterministic metadata search, a basic test suite, and a CI workflow. It does not implement workbook execution, quantum simulation, LMLM inference, or arbitrary extension execution. Those capabilities remain future integrations.
