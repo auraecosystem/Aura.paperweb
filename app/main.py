@@ -97,10 +97,10 @@ def home():
                 Section(
                     Div(H2("Explore the XLSL workspace"), P("Research, workbook tools and documented capabilities in one place."), cls="section-heading"),
                     Div(
-                        A(H3("Quantum Sheets"), P("Explore workbook structures and XLSL format documentation."), href="/#sheets", cls="workspace-tile"),
-                        A(H3("Research Papers"), P("Browse scientific papers, datasets and research notes."), href="/#research", cls="workspace-tile"),
-                        A(H3("Data Analytics"), P("Inspect structured workbook data with bounded previews."), href="/#analytics", cls="workspace-tile"),
-                        A(H3("Developer Docs"), P("Read the format proposal, API contracts and security boundaries."), href="/#docs", cls="workspace-tile"),
+                        A(H3("Quantum Sheets"), P("Explore workbook structures and XLSL format documentation."), id="sheets", href="/#sheets", cls="workspace-tile"),
+                        A(H3("Research Papers"), P("Browse scientific papers, datasets and research notes."), id="research", href="/#research", cls="workspace-tile"),
+                        A(H3("Data Analytics"), P("Inspect structured workbook data with bounded previews."), id="analytics", href="/#analytics", cls="workspace-tile"),
+                        A(H3("Developer Docs"), P("Read the format proposal, API contracts and security boundaries."), id="docs", href="/#docs", cls="workspace-tile"),
                         cls="workspace-grid",
                     ),
                     cls="below-workspace",
@@ -111,6 +111,14 @@ def home():
                     Input(id="xlsl-file", type="file", accept=".xlsl,application/vnd.aura.xlsl", aria_label="Choose an XLSL workbook"),
                     Button("Inspect workbook", id="inspect-workbook", type="button", cls="primary-button"),
                     Div(id="workbook-preview", cls="workbook-preview", aria_live="polite"),
+                    cls="inspector-panel",
+                ),
+                Section(
+                    H2("Convert an Excel workbook"),
+                    P("Convert a supported .xlsx workbook into the proposed XLSL v0.1 package. This bounded adapter is not a lossless Excel round trip."),
+                    Input(id="xlsx-file", type="file", accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", aria_label="Choose an XLSX workbook"),
+                    Button("Convert to XLSL", id="convert-workbook", type="button", cls="primary-button"),
+                    Div(id="conversion-status", cls="workbook-preview", aria_live="polite"),
                     cls="inspector-panel",
                 ),
                 Footer(
@@ -162,6 +170,21 @@ def home():
             }
           } catch (error) { preview.textContent = error.message || 'Inspection failed.'; }
           finally { inspectButton.disabled = false; inspectButton.textContent = 'Inspect workbook'; }
+        });
+        const convertButton = document.getElementById('convert-workbook'), xlsxInput = document.getElementById('xlsx-file'), conversionStatus = document.getElementById('conversion-status');
+        convertButton.addEventListener('click', async () => {
+          const file = xlsxInput.files && xlsxInput.files[0]; conversionStatus.textContent = '';
+          if (!file) { conversionStatus.textContent = 'Choose an .xlsx file first.'; return; }
+          convertButton.disabled = true; convertButton.textContent = 'Converting…';
+          try {
+            const body = new FormData(); body.append('workbook', file);
+            const response = await fetch('/api/workbooks/import', {method:'POST', body});
+            if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Conversion failed.'); }
+            const blob = await response.blob(), url = URL.createObjectURL(blob), link = document.createElement('a');
+            link.href = url; link.download = file.name.replace(/\\.xlsx$/i, '') + '.xlsl'; link.click(); URL.revokeObjectURL(url);
+            conversionStatus.textContent = 'XLSL package created and downloaded.';
+          } catch (error) { conversionStatus.textContent = error.message || 'Conversion failed.'; }
+          finally { convertButton.disabled = false; convertButton.textContent = 'Convert to XLSL'; }
         });
         """),
         Link(rel="stylesheet", href="/css/style.css"),
