@@ -33,6 +33,7 @@ def home():
                 NavLinks(),
                 Div(Input(id="catalog-search", type="search", placeholder="Search in Paperweb…", aria_label="Search Paperweb"), cls="global-search"),
                 Button("KY⌄", id="profile-button", cls="profile-button", type="button", aria_label="Profile menu"),
+                Button("☼", "Use light theme", id="theme-toggle", cls="theme-toggle", type="button", aria_label="Switch to light theme", aria_pressed="false"),
                 cls="topbar-inner",
             ),
             cls="topbar",
@@ -130,6 +131,10 @@ def home():
             cls="app-shell",
         ),
         Script("""
+        const themeButton = document.getElementById('theme-toggle'), root = document.documentElement;
+        let savedTheme = 'dark'; try { savedTheme = localStorage.getItem('aura-paperweb-theme') || 'dark'; } catch (_) {}
+        const applyTheme = theme => { const light = theme === 'light'; root.dataset.theme = light ? 'light' : 'dark'; themeButton.textContent = light ? '☾' : '☼'; themeButton.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme'); themeButton.setAttribute('aria-pressed', String(light)); };
+        applyTheme(savedTheme); themeButton.addEventListener('click', () => { const next = root.dataset.theme === 'light' ? 'dark' : 'light'; applyTheme(next); try { localStorage.setItem('aura-paperweb-theme', next); } catch (_) {} });
         const editor = document.getElementById('paper-editor');
         const emptyState = document.querySelector('.editor-empty-state');
         const saved = (() => { try { return localStorage.getItem('aura-quantum-paper') || ''; } catch (_) { return ''; } })();
